@@ -3,9 +3,9 @@
 class RcProfilerTypescript < Formula
   desc "Runtime Conditions profiler for TypeScript codebases"
   homepage "https://github.com/runtimeconditions/ts-rc-profiler"
-  version "0.2.2"
+  version "0.2.3"
   url "https://github.com/runtimeconditions/ts-rc-profiler/releases/download/v#{version}/rc-profiler-typescript_#{version}.tar.gz"
-  sha256 "542c973b93aa932caf31433031eadcfefd747b2bef4c31f07a998e53d2d61e18"
+  sha256 "6f64052b8e086335aeabab86d375942ed209f776cf777f5c945362a0b57972ac"
   license "MIT"
 
   depends_on "node"
