@@ -1,28 +1,28 @@
 class RcCli < Formula
   desc "Runtime Conditions command line"
   homepage "https://github.com/runtimeconditions/rc-cli"
-  version "0.6.1"
+  version "0.6.2"
   license "MIT"
 
   on_macos do
     on_arm do
       url "https://github.com/runtimeconditions/rc-cli/releases/download/v#{version}/rc-cli_#{version}_darwin_arm64.tar.gz"
-      sha256 "74623f7f20dac7ef45caa28f51dcf2a49a7bf40e29e725d7fcc553ec4f14e5a5"
+      sha256 "bf77d0a28ba19a600607e3c79a9672cb4955fabcb05ea73096bf6e1713a24f96"
     end
     on_intel do
       url "https://github.com/runtimeconditions/rc-cli/releases/download/v#{version}/rc-cli_#{version}_darwin_amd64.tar.gz"
-      sha256 "071be16a1af39c5744906916163a7184c964e2e7d7184faf90f7272abe648f08"
+      sha256 "a9f343158004a65599a62dd48ee9b39f3419bf921f7be8c36933e0cea9ad498e"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/runtimeconditions/rc-cli/releases/download/v#{version}/rc-cli_#{version}_linux_arm64.tar.gz"
-      sha256 "f2a778a93dc8a8295d4fa84fc5d413d8065a9ec8feba5547bccf4d51db917130"
+      sha256 "cc995774ba23a6a0a6ca51020da2744a668f3b8d8f82b4a026f406681caa9719"
     end
     on_intel do
       url "https://github.com/runtimeconditions/rc-cli/releases/download/v#{version}/rc-cli_#{version}_linux_amd64.tar.gz"
-      sha256 "f889a7fa8405c56783ace85f99056b48b65a1b8f974bd85ba08b196195e1272a"
+      sha256 "0c2b563a03b72e55d793ef48e247e7e4b86cf75bd5b1d30047f748d140863413"
     end
   end
 
