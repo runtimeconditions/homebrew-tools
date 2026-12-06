@@ -3,9 +3,9 @@
 class RcProfilerJava < Formula
   desc "Runtime Conditions profiler for Java codebases"
   homepage "https://github.com/runtimeconditions/java-rc-profiler"
-  version "0.1.1"
+  version "0.1.2"
   url "https://github.com/runtimeconditions/java-rc-profiler/releases/download/v#{version}/rc-profiler-java_#{version}.tar.gz"
-  sha256 "ec8faaf0700a1eecccbe681c3a8a1e4a8af7ceb95aef7a7512e9593c3fbb1a5a"
+  sha256 "115f8e41c40b1b7d8cc56c8182b26850e67a9c1499bddb314bea5ed6a85d7279"
   license "MIT"
 
   depends_on "openjdk@21"
