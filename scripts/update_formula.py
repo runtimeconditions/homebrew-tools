@@ -23,6 +23,10 @@ PACKAGES = {
         "repository": "runtimeconditions/java-rc-profiler",
         "archives": ["rc-profiler-java_{version}.tar.gz"],
     },
+    "rc-profiler-python": {
+        "repository": "runtimeconditions/python-rc-profiler",
+        "archives": ["runtimeconditions_profiler-{version}.tar.gz"],
+    },
 }
 
 
