@@ -4,8 +4,9 @@
 brew install runtimeconditions/tools/rc-cli
 ```
 
-The `rc-cli` formula installs the `rc` command, its binding schemas, and shell completions. Go
-profiling is linked into `rc`, so the separate `rc-profiler-go` formula is not a dependency. The TypeScript
+The `rc-cli` formula installs the `rc` command, its binding schemas, and shell completions. The Go
+profiler is built into `rc`, so `rc profile go` needs nothing else. The old `rc-profiler-go` formula
+was removed; if you installed it, run `brew uninstall rc-profiler-go`. The TypeScript
 profiler is its own formula, `brew install runtimeconditions/tools/rc-profiler-typescript`, and `rc profile
 typescript` runs it. It is also on npm, for projects that want it in their npm scripts. The Java profiler is
 the formula `brew install runtimeconditions/tools/rc-profiler-java`, and `rc profile java` runs it.
