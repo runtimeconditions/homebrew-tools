@@ -153,5 +153,32 @@ class SharedChecksTests(unittest.TestCase):
             self.assertIn(name, workflow.split("options:")[1].split("\n")[0], name)
 
 
+
+
+class PythonProfilerTests(unittest.TestCase):
+    template = ROOT / "templates/rc-profiler-python.rb"
+
+    def test_the_formula_is_created_from_the_template_and_keeps_its_resources(self):
+        with tempfile.TemporaryDirectory() as directory:
+            formula = Path(directory, "rc-profiler-python.rb")
+            checksums = sums(directory, [("runtimeconditions_profiler-0.6.0.tar.gz", "a" * 64),
+                                         ("runtimeconditions_profiler-0.6.0-py3-none-any.whl", "b" * 64)])
+            update.update_formula("rc-profiler-python", formula, "v0.6.0", checksums, self.template)
+            created = formula.read_text()
+        self.assertIn('version "0.6.0"', created)
+        self.assertIn('  sha256 "' + "a" * 64 + '"', created)
+        self.assertNotIn("b" * 64, created)
+        self.assertIn("class RcProfilerPython < Formula", created)
+        template = self.template.read_text()
+        resource_hashes = [line for line in template.splitlines() if line.startswith("    sha256 ")]
+        self.assertEqual(len(resource_hashes), 7)
+        for line in resource_hashes:
+            self.assertIn(line, created.splitlines(), "resource hashes must not change")
+
+    def test_the_template_names_the_sdist_the_python_release_publishes(self):
+        text = self.template.read_text()
+        self.assertIn("https://github.com/runtimeconditions/python-rc-profiler/releases/download/v#{version}/runtimeconditions_profiler-#{version}.tar.gz", text)
+        self.assertIn("virtualenv_install_with_resources", text)
+
 if __name__ == "__main__":
     unittest.main()
