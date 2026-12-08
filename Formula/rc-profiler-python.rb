@@ -7,9 +7,9 @@ class RcProfilerPython < Formula
 
   desc "Runtime Conditions profiler for Python codebases"
   homepage "https://github.com/runtimeconditions/python-rc-profiler"
-  version "0.6.0"
+  version "0.7.0"
   url "https://github.com/runtimeconditions/python-rc-profiler/releases/download/v#{version}/runtimeconditions_profiler-#{version}.tar.gz"
-  sha256 "7e359cefb9558d07cad93640bd3708a02517c99c848bbeffe6800974935a7fe1"
+  sha256 "d8dbb56fce7ee1b257da87e5b40261b20f43cbb000cc554105fbf5eb7f4d335c"
   license "MIT"
 
   depends_on "libyaml"
