@@ -145,6 +145,7 @@ class SharedChecksTests(unittest.TestCase):
         self.assertEqual(update.PACKAGES["rc-cli"]["repository"], "runtimeconditions/rc-cli")
         self.assertEqual(update.PACKAGES["rc-profiler-typescript"]["repository"], "runtimeconditions/ts-rc-profiler")
         self.assertEqual(update.PACKAGES["rc-profiler-java"]["repository"], "runtimeconditions/java-rc-profiler")
+        self.assertEqual(update.PACKAGES["rc-profiler-rust"]["repository"], "runtimeconditions/rust-rc-profiler")
 
     def test_the_workflow_listens_for_every_package_and_offers_it_by_hand(self):
         workflow = (ROOT / ".github/workflows/update-formulas.yml").read_text()
@@ -179,6 +180,66 @@ class PythonProfilerTests(unittest.TestCase):
         text = self.template.read_text()
         self.assertIn("https://github.com/runtimeconditions/python-rc-profiler/releases/download/v#{version}/runtimeconditions_profiler-#{version}.tar.gz", text)
         self.assertIn("virtualenv_install_with_resources", text)
+
+
+def rust_sums(directory, version, digests):
+    """The SHA256SUMS of a stable Rust profiler release: one archive per platform, the deb and rpm
+    packages, and the formula the release builds for itself."""
+    lines = [(f"rc-profiler-rust_{version}_{target}.tar.gz", digests[target]) for target in CLI_TARGETS]
+    lines += [(f"rc-profiler-rust_{version}-1_amd64.deb", "b" * 64), (f"rc-profiler-rust_{version}-1_arm64.deb", "b" * 64),
+              (f"rc-profiler-rust-{version}-1.x86_64.rpm", "b" * 64), (f"rc-profiler-rust-{version}-1.aarch64.rpm", "b" * 64),
+              ("rc-profiler-rust.rb", "b" * 64)]
+    return sums(directory, lines)
+
+
+class RustProfilerTests(unittest.TestCase):
+    template = ROOT / "templates/rc-profiler-rust.rb"
+    digests = {target: str(index + 1) * 64 for index, target in enumerate(CLI_TARGETS)}
+
+    def test_the_formula_is_created_from_the_template_with_one_hash_per_platform(self):
+        with tempfile.TemporaryDirectory() as directory:
+            formula = Path(directory, "rc-profiler-rust.rb")
+            update.update_formula("rc-profiler-rust", formula, "v0.1.0", rust_sums(directory, "0.1.0", self.digests), self.template)
+            lines = formula.read_text().splitlines()
+        self.assertIn('  version "0.1.0"', lines)
+        self.assertIn("class RcProfilerRust < Formula", lines)
+        self.assertNotIn("b" * 64, "\n".join(lines))
+        self.assertNotIn("0" * 64, "\n".join(lines))
+        self.assertNotIn("depends_on", "\n".join(lines), "the profiler uses the user's own cargo")
+        for target, digest in self.digests.items():
+            url = next(index for index, line in enumerate(lines) if line.endswith(f"_{target}.tar.gz\""))
+            self.assertEqual(lines[url + 1].strip(), f'sha256 "{digest}"', target)
+
+    def test_the_template_names_the_archives_the_rust_release_publishes(self):
+        text = self.template.read_text()
+        for target in CLI_TARGETS:
+            self.assertIn("https://github.com/runtimeconditions/rust-rc-profiler/releases/download/v#{version}/"
+                          f"rc-profiler-rust_#{{version}}_{target}.tar.gz", text)
+        self.assertIn('bin.install "rc-profiler-rust"', text)
+        self.assertIn('shell_output("#{bin}/rc-profiler-rust --version")', text)
+
+    def test_later_releases_change_only_the_version_and_four_hashes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            formula = Path(directory, "rc-profiler-rust.rb")
+            update.update_formula("rc-profiler-rust", formula, "v0.1.0", rust_sums(directory, "0.1.0", self.digests), self.template)
+            first = formula.read_text()
+            formula.write_text(first.replace("  def install", "  # edited in the tap\n  def install"))
+            edited = formula.read_text()
+            update.update_formula("rc-profiler-rust", formula, "v0.2.0",
+                                  rust_sums(directory, "0.2.0", dict.fromkeys(CLI_TARGETS, "c" * 64)), None)
+            second = formula.read_text()
+        self.assertIn('version "0.2.0"', second)
+        self.assertEqual(second.count("c" * 64), 4)
+        self.assertIn("# edited in the tap", second, "install code edited in the tap must be kept")
+        before, after = edited.splitlines(), second.splitlines()
+        self.assertEqual(len(before), len(after))
+        self.assertEqual(sum(a != b for a, b in zip(before, after)), 5)
+
+    def test_a_release_without_every_archive_is_an_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            linux_only = sums(directory, [(f"rc-profiler-rust_0.1.0_{target}.tar.gz", "a" * 64) for target in CLI_TARGETS[2:]])
+            with self.assertRaises(KeyError):
+                update.update_formula("rc-profiler-rust", Path(directory, "f.rb"), "v0.1.0", linux_only, self.template)
 
 if __name__ == "__main__":
     unittest.main()
