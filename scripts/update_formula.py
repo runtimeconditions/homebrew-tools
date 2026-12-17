@@ -7,13 +7,14 @@ import re
 
 
 VERSION_RE = re.compile(r"^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+# The platforms of the packages that publish one archive per platform.
+TARGETS = ("darwin_arm64", "darwin_amd64", "linux_arm64", "linux_amd64")
 # Each formula follows the releases of one repository. The archives are the release files whose
 # hashes the formula carries, with {version} standing for the release version.
 PACKAGES = {
     "rc-cli": {
         "repository": "runtimeconditions/rc-cli",
-        "archives": [f"rc-cli_{{version}}_{target}.tar.gz"
-                     for target in ("darwin_arm64", "darwin_amd64", "linux_arm64", "linux_amd64")],
+        "archives": [f"rc-cli_{{version}}_{target}.tar.gz" for target in TARGETS],
     },
     "rc-profiler-typescript": {
         "repository": "runtimeconditions/ts-rc-profiler",
@@ -26,6 +27,10 @@ PACKAGES = {
     "rc-profiler-python": {
         "repository": "runtimeconditions/python-rc-profiler",
         "archives": ["runtimeconditions_profiler-{version}.tar.gz"],
+    },
+    "rc-profiler-rust": {
+        "repository": "runtimeconditions/rust-rc-profiler",
+        "archives": [f"rc-profiler-rust_{{version}}_{target}.tar.gz" for target in TARGETS],
     },
 }
 
